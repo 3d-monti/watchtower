@@ -95,13 +95,24 @@
   const params = new URLSearchParams(window.location.search);
   const preselectSubject = () => {
     const motif = params.get("motif");
-    if (motif === earlyAccessValue || motif === "test-ferme") {
+    const matchingOption = Array.from(subject.options).some((option) => option.value === motif);
+    if (matchingOption) {
+      subject.value = motif;
+    } else if (motif === "test-ferme") {
       subject.value = earlyAccessValue;
+    }
+  };
+
+  const prefillMessage = () => {
+    const value = params.get("message");
+    if (value !== null) {
+      message.value = value.slice(0, message.maxLength);
     }
   };
 
   subject.addEventListener("change", syncEarlyAccessFields);
   preselectSubject();
+  prefillMessage();
   syncEarlyAccessFields();
 
   const submitButton = form.querySelector('button[type="submit"]');
